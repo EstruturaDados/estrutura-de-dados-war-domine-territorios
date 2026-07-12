@@ -15,12 +15,26 @@
 // ============================================================================
 
 // Inclusão das bibliotecas padrão necessárias para entrada/saída, alocação de memória, manipulação de strings e tempo.
+#include "stdio.h"
+#include "string.h"
 
 // --- Constantes Globais ---
 // Definem valores fixos para o número de territórios, missões e tamanho máximo de strings, facilitando a manutenção.
 
+#define LENGTH_NOME 30
+#define LENGTH_COR 10
+#define MAX_TERRITORIO 5
+
 // --- Estrutura de Dados ---
 // Define a estrutura para um território, contendo seu nome, a cor do exército que o domina e o número de tropas.
+
+typedef struct {
+    char nome[LENGTH_NOME]; 
+    char cor[LENGTH_COR];
+    int tropas;
+} Territorio;
+
+
 
 // --- Protótipos das Funções ---
 // Declarações antecipadas de todas as funções que serão usadas no programa, organizadas por categoria.
@@ -28,6 +42,9 @@
 // Funções de interface com o usuário:
 // Funções de lógica principal do jogo:
 // Função utilitária:
+void inicializarTerritorios(Territorio territorios[MAX_TERRITORIO]);
+void limparBufferEntrada();
+void exibirMapa(const Territorio territorios[MAX_TERRITORIO]);
 
 // --- Função Principal (main) ---
 // Função principal que orquestra o fluxo do jogo, chamando as outras funções em ordem.
@@ -51,6 +68,11 @@ int main() {
     // 3. Limpeza:
     // - Ao final do jogo, libera a memória alocada para o mapa para evitar vazamentos de memória.
 
+    Territorio Territorios[MAX_TERRITORIO];
+
+    inicializarTerritorios(Territorios);
+    exibirMapa(Territorios);
+
     return 0;
 }
 
@@ -63,6 +85,35 @@ int main() {
 // inicializarTerritorios():
 // Preenche os dados iniciais de cada território no mapa (nome, cor do exército, número de tropas).
 // Esta função modifica o mapa passado por referência (ponteiro).
+void inicializarTerritorios(Territorio territorios[MAX_TERRITORIO]) {
+    char nome[LENGTH_NOME];
+    char cor[LENGTH_COR];
+    int tropas;
+    
+    printf("\nPreencha os dados de %d Territorio(s)\n", MAX_TERRITORIO);
+
+    for (int i = 0; i < MAX_TERRITORIO - 2; i++) {
+        printf("\nTerritorio #%d \n", i+1);
+        
+        printf("Nome: ");
+        scanf("%s", nome);
+        limparBufferEntrada();
+
+        printf("Cor: ");
+        scanf("%s", cor);
+        limparBufferEntrada();
+        
+        printf("Tropas: ");
+        scanf("%d", &tropas);
+        limparBufferEntrada();
+    
+        strncpy(territorios[i].nome, nome, LENGTH_NOME);
+        strncpy(territorios[i].cor, cor, LENGTH_COR);
+        territorios[i].tropas = tropas;
+    }
+
+    printf("\n");
+}
 
 // liberarMemoria():
 // Libera a memória previamente alocada para o mapa usando free.
@@ -73,6 +124,19 @@ int main() {
 // exibirMapa():
 // Mostra o estado atual de todos os territórios no mapa, formatado como uma tabela.
 // Usa 'const' para garantir que a função apenas leia os dados do mapa, sem modificá-los.
+void exibirMapa(const Territorio territorios[MAX_TERRITORIO]) {
+
+    printf("\nVisualize os Territorios: \n");
+    
+    for (int i = 0; i < MAX_TERRITORIO - 2; i++) {
+        printf("Territorio #%d \n", i+1);
+        printf(" Nome: %s \n", territorios[i].nome);
+        printf(" Cor: %s \n", territorios[i].cor);
+        printf(" Tropas: %d \n\n", territorios[i].tropas);
+    }
+
+    printf("\n");
+}
 
 // exibirMissao():
 // Exibe a descrição da missão atual do jogador com base no ID da missão sorteada.
@@ -96,3 +160,7 @@ int main() {
 
 // limparBufferEntrada():
 // Função utilitária para limpar o buffer de entrada do teclado (stdin), evitando problemas com leituras consecutivas de scanf e getchar.
+void limparBufferEntrada() {
+    int c;
+    while((c = getchar()) != '\n' && c != EOF);
+}
